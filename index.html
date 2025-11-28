@@ -1,0 +1,1154 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="antialiased">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VTSD | Módulo 01</title>
+    
+    <!-- Favicon (Opcional - Foguete) -->
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🚀</text></svg>">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        slate: { 950: '#020617' }
+                    },
+                    animation: {
+                        'spin-slow': 'spin 3s linear infinite',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- React & Libraries via Import Map -->
+    <script type="importmap">
+    {
+      "imports": {
+        "react": "https://esm.sh/react@18.2.0",
+        "react-dom/client": "https://esm.sh/react-dom@18.2.0/client",
+        "lucide-react": "https://esm.sh/lucide-react@0.300.0"
+      }
+    }
+    </script>
+
+    <!-- Babel para compilar JSX no navegador -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <style>
+        /* Hide scrollbar for Chrome, Safari and Opera */
+        .hide-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        /* Hide scrollbar for IE, Edge and Firefox */
+        .hide-scrollbar {
+            -ms-overflow-style: none;  /* IE and Edge */
+            scrollbar-width: none;  /* Firefox */
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-500">
+    <div id="root"></div>
+
+    <script type="text/babel" data-type="module">
+        import React, { useState, useEffect } from 'react';
+        import { createRoot } from 'react-dom/client';
+        import { 
+            BookOpen, Target, Rocket, BarChart2, Search, CheckCircle, Brain, Layout, 
+            TrendingUp, Layers, Filter, RefreshCw, Check, Users, Package, PenTool, 
+            Smartphone, Zap, ShieldCheck, Anchor, Microscope, Cpu, GitBranch, 
+            ChevronDown, ChevronUp, Calculator, DollarSign, ArrowRight, Star,
+            Menu, X, MessageSquare, Globe, AlertTriangle, Lightbulb, Box, Clock,
+            Bot, Sparkles, ExternalLink, Command, Moon, Sun, ArrowUpRight, Heart, Smile
+        } from 'lucide-react';
+
+        // --- UTILITÁRIOS E COMPONENTES UI ---
+
+        const Badge = ({ children, color = "slate" }) => {
+            const colors = {
+                slate: "bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700",
+                blue: "bg-blue-100 text-blue-700 border-blue-200 dark:bg-blue-900/30 dark:text-blue-300 dark:border-blue-800",
+                indigo: "bg-indigo-100 text-indigo-700 border-indigo-200 dark:bg-indigo-900/30 dark:text-indigo-300 dark:border-indigo-800",
+                violet: "bg-violet-100 text-violet-700 border-violet-200 dark:bg-violet-900/30 dark:text-violet-300 dark:border-violet-800",
+                purple: "bg-purple-100 text-purple-700 border-purple-200 dark:bg-purple-900/30 dark:text-purple-300 dark:border-purple-800",
+                pink: "bg-pink-100 text-pink-700 border-pink-200 dark:bg-pink-900/30 dark:text-pink-300 dark:border-pink-800",
+                emerald: "bg-emerald-100 text-emerald-700 border-emerald-200 dark:bg-emerald-900/30 dark:text-emerald-300 dark:border-emerald-800",
+                amber: "bg-amber-100 text-amber-800 border-amber-200 dark:bg-amber-900/30 dark:text-amber-300 dark:border-amber-800",
+                orange: "bg-orange-100 text-orange-800 border-orange-200 dark:bg-orange-900/30 dark:text-orange-300 dark:border-orange-800",
+                red: "bg-red-100 text-red-700 border-red-200 dark:bg-red-900/30 dark:text-red-300 dark:border-red-800",
+                cyan: "bg-cyan-100 text-cyan-700 border-cyan-200 dark:bg-cyan-900/30 dark:text-cyan-300 dark:border-cyan-800",
+            };
+            return (
+                <span className={`px-2.5 py-1 rounded text-xs uppercase font-extrabold tracking-wider border ${colors[color] || colors.slate}`}>
+                {children}
+                </span>
+            );
+        };
+
+        const SectionTitle = ({ title, subtitle, icon: Icon, color = "text-slate-900 dark:text-white" }) => (
+            <div className="mb-14">
+                <div className="flex items-center gap-4 mb-5">
+                <div className={`p-4 rounded-2xl bg-white dark:bg-slate-800 shadow-sm border border-slate-100 dark:border-slate-700 ${color}`}>
+                    <Icon size={32} />
+                </div>
+                <h2 className="text-4xl md:text-5xl font-extrabold tracking-tight text-slate-900 dark:text-white">{title}</h2>
+                </div>
+                <div className="h-2 w-32 bg-gradient-to-r from-blue-600 to-cyan-400 rounded-full mb-6"></div>
+                <p className="text-xl text-slate-600 dark:text-slate-400 max-w-5xl leading-relaxed font-medium">{subtitle}</p>
+            </div>
+        );
+
+        const Card = ({ children, className = "", title, icon: Icon, headerColor = "bg-slate-50 dark:bg-slate-800/50" }) => (
+            <div className={`bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden group h-full ${className}`}>
+                {(title || Icon) && (
+                <div className={`p-6 border-b border-slate-100 dark:border-slate-800 ${headerColor} flex items-center gap-4`}>
+                    {Icon && <Icon className="text-slate-700 dark:text-slate-300 group-hover:scale-110 transition-transform duration-300" size={24} />}
+                    {title && <h3 className="font-bold text-slate-900 dark:text-white text-2xl">{title}</h3>}
+                </div>
+                )}
+                <div className="p-6 md:p-10">
+                {children}
+                </div>
+            </div>
+        );
+
+        const Accordion = ({ title, children, defaultOpen = false, tag, icon: Icon }) => {
+            const [isOpen, setIsOpen] = useState(defaultOpen);
+            return (
+                <div className={`border border-slate-200 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-800 overflow-hidden transition-all duration-300 ${isOpen ? 'shadow-md ring-1 ring-blue-100 dark:ring-blue-900' : 'hover:border-blue-300 dark:hover:border-blue-700'}`}>
+                <button 
+                    onClick={() => setIsOpen(!isOpen)}
+                    className="w-full flex items-center justify-between p-6 text-left bg-white dark:bg-slate-800 transition-colors"
+                >
+                    <div className="flex items-center gap-4">
+                    {Icon && <div className={`p-3 rounded-lg ${isOpen ? 'bg-blue-600 text-white' : 'bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-400'}`}><Icon size={24}/></div>}
+                    <div>
+                        <span className={`font-bold text-xl block ${isOpen ? 'text-blue-900 dark:text-blue-300' : 'text-slate-700 dark:text-slate-200'}`}>{title}</span>
+                        {tag && <span className="text-sm text-slate-400 font-medium mt-1 block">{tag}</span>}
+                    </div>
+                    </div>
+                    <div className={`p-3 rounded-full transition-all ${isOpen ? 'bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 rotate-180' : 'text-slate-400'}`}>
+                    <ChevronDown size={24} />
+                    </div>
+                </button>
+                {isOpen && (
+                    <div className="p-8 pt-4 text-slate-700 dark:text-slate-300 leading-relaxed border-t border-slate-50 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/50">
+                    <div className="prose prose-lg prose-slate dark:prose-invert max-w-none">
+                        {children}
+                    </div>
+                    </div>
+                )}
+                </div>
+            );
+        };
+
+        // --- FERRAMENTAS INTERATIVAS ---
+
+        const AIAgentsHub = () => {
+            const agents = [
+                { 
+                category: "Ideação & Criação",
+                color: "bg-amber-50 dark:bg-amber-900/20 border-amber-200 dark:border-amber-800 text-amber-900 dark:text-amber-200",
+                iconColor: "text-amber-600 dark:text-amber-400",
+                items: [
+                    { name: "Ideias de Produto", url: "https://hotmart.com/pt-br/club/ultra-black-friday-1/products/6451758/agent?_gl=1*wf5k31*_gcl_au*MTQ3MjYxNzkwMi4xNzU3NDQxNjY5LjE4MjgzMjk3NDcuMTc2MTMyNDcyMC4xNzYxMzI0ODEw*FPAU*MTQ3MjYxNzkwMi4xNzU3NDQxNjY5*_ga*MTkyNjAyNDg2NC4xNzU3NDQxNjcw*_ga_GQH2V1F11Q*czE3NjEzMjQ3MDUkbzEzOSRnMSR0MTc2MTMyNDgwOSRqMTckbDAkaDIwNDc1NTE3Njg", desc: "Brainstorming infinito para nichos." },
+                    { name: "Quadro na Parede", url: "https://chatgpt.com/g/g-67eaa0e2167c81919e5214346efdb7c7-fluxo-gerador-de-quadros", desc: "Definição clara da transformação." },
+                    { name: "Furadeira (Mecanismo)", url: "https://chatgpt.com/g/g-67ead57f5ad08191b8472aa878ef4c57-fluxo-gerador-de-furadeiras", desc: "Criação do seu método único." },
+                    { name: "Decorados", url: "https://hotmart.com/pt-br/club/ultra-black-friday-1/products/6451924/agent", desc: "Benefícios tangíveis da oferta." },
+                ]
+                },
+                { 
+                category: "Estratégia & Identidade",
+                color: "bg-indigo-50 dark:bg-indigo-900/20 border-indigo-200 dark:border-indigo-800 text-indigo-900 dark:text-indigo-200",
+                iconColor: "text-indigo-600 dark:text-indigo-400",
+                items: [
+                    { name: "Identidade do Comunicador", url: "https://hotmart.com/pt-br/club/ultra-black-friday-1/products/6452409/agent", desc: "Defina sua voz e arquétipo." },
+                    { name: "Identidade do Consumidor", url: "https://hotmart.com/pt-br/club/ultra-black-friday-1/products/6452488/agent", desc: "Mapeamento profundo de persona." },
+                    { name: "Identidade do Produto", url: "https://hotmart.com/pt-br/club/ultra-black-friday-1/products/6452558/agent", desc: "Posicionamento de mercado." },
+                    { name: "Urgências Ocultas", url: "https://hotmart.com/pt-br/club/ultra-black-friday-1/products/6451972/agent", desc: "Gatilhos mentais de ação imediata." },
+                    { name: "Objeções", url: "https://hotmart.com/pt-br/club/ultra-black-friday-1/products/6452022/agent", desc: "Mapeamento e quebra de barreiras." },
+                ]
+                },
+                { 
+                category: "Execução & Venda",
+                color: "bg-emerald-50 dark:bg-emerald-900/20 border-emerald-200 dark:border-emerald-800 text-emerald-900 dark:text-emerald-200",
+                iconColor: "text-emerald-600 dark:text-emerald-400",
+                items: [
+                    { name: "Estrutura do Curso", url: "https://hotmart.com/pt-br/club/ultra-black-friday-1/products/6452611/agent", desc: "Roteiro pedagógico dos módulos." },
+                    { name: "Oferta Irresistível", url: "https://hotmart.com/pt-br/club/ultra-black-friday-1/products/6452639/agent", desc: "Empacotamento e pricing." },
+                    { name: "Copy Paliativo", url: "https://hotmart.com/pt-br/club/ultra-black-friday-1/products/6453150/agent", desc: "Correção rápida de textos de venda." },
+                    { name: "Gerador de Agentes", url: "https://hotmart.com/pt-br/club/ultra-black-friday-1/products/6453783/agent", desc: "Crie seus próprios bots personalizados." },
+                ]
+                }
+            ];
+
+            return (
+                <Card title="Central de Inteligência Artificial (GPTs)" icon={Bot} className="h-full border-t-4 border-t-purple-500">
+                <p className="text-slate-600 dark:text-slate-400 mb-8 text-lg">
+                    Acelere sua produção com os Agentes Especialistas do VTSD. Clique para acessar diretamente.
+                </p>
+                <div className="grid gap-8">
+                    {agents.map((group, i) => (
+                    <div key={i}>
+                        <h4 className="font-bold text-slate-800 dark:text-slate-100 mb-4 flex items-center gap-2 text-xl">
+                        <Sparkles size={22} className={group.iconColor} /> {group.category}
+                        </h4>
+                        <div className="grid md:grid-cols-2 gap-4">
+                        {group.items.map((agent, j) => (
+                            <a 
+                            key={j} 
+                            href={agent.url} 
+                            target="_blank" 
+                            rel="noopener noreferrer"
+                            className={`flex items-center justify-between p-5 rounded-xl border transition-all duration-300 hover:shadow-lg hover:-translate-y-1 group/item bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 hover:border-purple-300 dark:hover:border-purple-500`}
+                            >
+                            <div>
+                                <strong className="block text-slate-900 dark:text-white font-bold text-lg group-hover/item:text-purple-600 dark:group-hover/item:text-purple-400 transition-colors">
+                                {agent.name}
+                                </strong>
+                                <span className="text-sm text-slate-500 dark:text-slate-400">{agent.desc}</span>
+                            </div>
+                            <ExternalLink size={20} className="text-slate-400 group-hover/item:text-purple-500" />
+                            </a>
+                        ))}
+                        </div>
+                    </div>
+                    ))}
+                </div>
+                </Card>
+            );
+        };
+
+        const NicheValidator = () => {
+            const [scores, setScores] = useState({ liquidez: 5, estabilidade: 5, urgencia: 5, praticidade: 5 });
+            const total = Object.values(scores).reduce((a, b) => a + b, 0);
+            const percent = (total / 40) * 100;
+            
+            const getFeedback = () => {
+                if (total >= 32) return { text: "Nicho Diamante! 💎", desc: "Alta demanda, perene e fácil de vender. Vá com tudo!", color: "text-emerald-600 dark:text-emerald-400", bg: "bg-emerald-50 dark:bg-emerald-900/20 border-emerald-100 dark:border-emerald-800", bar: "bg-emerald-500" };
+                if (total >= 24) return { text: "Nicho Ouro 🥇", desc: "Muito bom, mas exige atenção em um dos pilares.", color: "text-blue-600 dark:text-blue-400", bg: "bg-blue-50 dark:bg-blue-900/20 border-blue-100 dark:border-blue-800", bar: "bg-blue-500" };
+                if (total >= 16) return { text: "Nicho Prata 🥈", desc: "Pode funcionar, mas vai exigir muito esforço de marketing.", color: "text-amber-600 dark:text-amber-400", bg: "bg-amber-50 dark:bg-amber-900/20 border-amber-100 dark:border-amber-800", bar: "bg-amber-500" };
+                return { text: "Nicho de Risco 🛑", desc: "Provavelmente sem mercado ou muito difícil de operar.", color: "text-red-600 dark:text-red-400", bg: "bg-red-50 dark:bg-red-900/20 border-red-100 dark:border-red-800", bar: "bg-red-500" };
+            };
+
+            const feedback = getFeedback();
+
+            return (
+                <Card title="Validador de Ideias (4 Filtros)" icon={Filter} className="h-full border-t-4 border-t-blue-500">
+                <div className="space-y-10">
+                    <div className="space-y-8">
+                    {[
+                        { id: 'liquidez', label: 'Liquidez', sub: 'Existe dinheiro circulando? As pessoas já compram isso?', icon: DollarSign },
+                        { id: 'estabilidade', label: 'Estabilidade', sub: 'É um mercado duradouro ou apenas uma "modinha"?', icon: Anchor },
+                        { id: 'urgencia', label: 'Urgência', sub: 'A dor é aguda (remédio) ou apenas um desejo (vitamina)?', icon: AlertTriangle },
+                        { id: 'praticidade', label: 'Praticidade', sub: 'Você consegue entregar a solução sem complexidade logística?', icon: Box },
+                    ].map((item) => (
+                        <div key={item.id} className="space-y-4">
+                        <div className="flex justify-between items-end">
+                            <label className="flex flex-col">
+                            <span className="flex items-center gap-2 font-bold text-lg text-slate-800 dark:text-slate-200"><item.icon size={20} className="text-slate-400" /> {item.label}</span>
+                            <span className="text-sm text-slate-500 dark:text-slate-400 font-medium mt-1">{item.sub}</span>
+                            </label>
+                            <span className="text-2xl font-black text-slate-900 dark:text-white bg-slate-100 dark:bg-slate-700 px-4 py-2 rounded-xl min-w-[3.5rem] text-center">{scores[item.id]}</span>
+                        </div>
+                        <input 
+                            type="range" min="0" max="10" step="1"
+                            value={scores[item.id]}
+                            onChange={(e) => setScores({...scores, [item.id]: Number(e.target.value)})}
+                            className="w-full h-4 bg-slate-200 dark:bg-slate-700 rounded-full appearance-none cursor-pointer accent-blue-600 hover:accent-blue-500 transition-all"
+                        />
+                        </div>
+                    ))}
+                    </div>
+
+                    <div className={`p-8 rounded-2xl border ${feedback.bg} transition-all duration-500`}>
+                    <div className="flex justify-between items-end mb-4">
+                        <span className="text-sm font-bold uppercase tracking-widest opacity-60 dark:text-slate-300">Potencial do Nicho</span>
+                        <span className="text-3xl font-black dark:text-white">{total}/40</span>
+                    </div>
+                    <div className="w-full bg-white/50 dark:bg-black/20 h-6 rounded-full overflow-hidden mb-6 border border-white/20 dark:border-white/10">
+                        <div className={`h-full ${feedback.bar} transition-all duration-700 ease-out`} style={{ width: `${percent}%` }}></div>
+                    </div>
+                    <strong className={`text-4xl font-black block mb-2 ${feedback.color}`}>{feedback.text}</strong>
+                    <p className="text-lg text-slate-600 dark:text-slate-300 font-medium">{feedback.desc}</p>
+                    </div>
+                </div>
+                </Card>
+            );
+        };
+
+        const ROICalculator = () => {
+            const [invest, setInvest] = useState(1000);
+            const [cpc, setCpc] = useState(2.00);
+            const [convLP, setConvLP] = useState(20);
+            const [convSales, setConvSales] = useState(1.5);
+            const [ticket, setTicket] = useState(97);
+
+            const clicks = cpc > 0 ? invest / cpc : 0;
+            const leads = clicks * (convLP / 100);
+            const sales = leads * (convSales / 100);
+            const revenue = sales * ticket;
+            const profit = revenue - invest;
+            const roas = invest > 0 ? revenue / invest : 0;
+            const cpa = sales > 0 ? invest / sales : 0;
+
+            return (
+                <Card title="Simulador Avançado de Projeção (ROI)" icon={Calculator} className="h-full bg-slate-900 border-slate-800 text-white" headerColor="bg-slate-800/50 border-slate-700">
+                <div className="grid lg:grid-cols-2 gap-12">
+                    <div className="space-y-8">
+                    <p className="text-slate-400 text-base">Ajuste as premissas para simular o cenário financeiro do seu lançamento.</p>
+                    <div className="space-y-6">
+                        {[
+                        { l: "Investimento em Tráfego (R$)", v: invest, s: setInvest, step: 100, icon: DollarSign },
+                        { l: "Custo por Clique (CPC Médio)", v: cpc, s: setCpc, step: 0.1, icon: Users },
+                        { l: "Conv. Página de Captura (%)", v: convLP, s: setConvLP, step: 1, icon: Filter },
+                        { l: "Conv. de Venda (%)", v: convSales, s: setConvSales, step: 0.1, icon: CheckCircle },
+                        { l: "Ticket do Produto (R$)", v: ticket, s: setTicket, step: 10, icon: Package },
+                        ].map((f, i) => (
+                        <div key={i} className="flex justify-between items-center bg-white/5 p-5 rounded-xl border border-white/10 hover:border-blue-500/50 transition-colors">
+                            <label className="text-base text-slate-300 flex items-center gap-3"><f.icon size={18} className="text-blue-400"/> {f.l}</label>
+                            <input type="number" value={f.v} onChange={e => f.s(Number(e.target.value))} step={f.step} className="w-28 bg-transparent text-right font-bold focus:outline-none text-white text-xl border-b border-slate-600 focus:border-blue-400 transition-colors py-1" />
+                        </div>
+                        ))}
+                    </div>
+                    </div>
+
+                    <div className="flex flex-col justify-center space-y-8">
+                    <div className={`text-center p-10 rounded-3xl border backdrop-blur-sm transition-colors duration-500 ${profit >= 0 ? 'bg-emerald-500/10 border-emerald-500/30' : 'bg-red-500/10 border-red-500/30'}`}>
+                        <span className="text-sm uppercase tracking-widest font-bold text-slate-400">Lucro Líquido Projetado</span>
+                        <div className={`text-6xl font-black mt-4 tracking-tight ${profit >= 0 ? 'text-emerald-400' : 'text-red-400'}`}>
+                        R$ {profit.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                        </div>
+                        <div className="mt-6 flex justify-center gap-4 text-sm font-bold uppercase tracking-wider">
+                        <span className={`${profit >= 0 ? 'text-emerald-200' : 'text-red-200'}`}>Margem: {revenue > 0 ? ((profit/revenue)*100).toFixed(1) : 0}%</span>
+                        </div>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-6">
+                        <div className="bg-slate-800/50 p-6 rounded-2xl border border-slate-700 hover:bg-slate-800 transition-colors">
+                        <div className="flex justify-between items-start mb-2">
+                            <span className="text-sm text-slate-400 font-bold uppercase">Vendas</span>
+                            <Package size={20} className="text-blue-400" />
+                        </div>
+                        <span className="text-3xl font-bold text-white block">{Math.floor(sales)}</span>
+                        </div>
+                        <div className="bg-slate-800/50 p-6 rounded-2xl border border-slate-700 hover:bg-slate-800 transition-colors">
+                        <div className="flex justify-between items-start mb-2">
+                            <span className="text-sm text-slate-400 font-bold uppercase">Leads</span>
+                            <Users size={20} className="text-indigo-400" />
+                        </div>
+                        <span className="text-3xl font-bold text-white block">{Math.floor(leads)}</span>
+                        </div>
+                        <div className="bg-slate-800/50 p-6 rounded-2xl border border-slate-700 hover:bg-slate-800 transition-colors">
+                        <div className="flex justify-between items-start mb-2">
+                            <span className="text-sm text-slate-400 font-bold uppercase">ROAS</span>
+                            <TrendingUp size={20} className="text-emerald-400" />
+                        </div>
+                        <span className="text-3xl font-bold text-emerald-400 block">{roas.toFixed(2)}x</span>
+                        </div>
+                        <div className="bg-slate-800/50 p-6 rounded-2xl border border-slate-700 hover:bg-slate-800 transition-colors">
+                        <div className="flex justify-between items-start mb-2">
+                            <span className="text-sm text-slate-400 font-bold uppercase">CPA</span>
+                            <Target size={20} className="text-amber-400" />
+                        </div>
+                        <span className="text-3xl font-bold text-amber-400 block">R$ {cpa.toFixed(2)}</span>
+                        </div>
+                    </div>
+                    </div>
+                </div>
+                </Card>
+            );
+        };
+
+        const Playbook = () => {
+            const [activeTab, setActiveTab] = useState('fundamentos');
+            const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+            const [isDarkMode, setIsDarkMode] = useState(false);
+
+            useEffect(() => {
+                if (isDarkMode) {
+                document.documentElement.classList.add('dark');
+                } else {
+                document.documentElement.classList.remove('dark');
+                }
+            }, [isDarkMode]);
+            
+            const [checklist, setChecklist] = useState([
+                { id: 1, title: "Definir Produto Único", desc: "Comece com APENAS UM produto. Validar é mais importante que diversificar. Use os 4 Filtros para ter certeza do nicho.", detail: "A síndrome do 'faz tudo' quebra iniciantes. Foque toda sua energia em fazer um único produto vender. Se não vendeu um, não vai vender dez.", done: false },
+                { id: 2, title: "Definir Datas de Pico", desc: "Calendário: Convite (10 dias) -> Evento (3 dias) -> Abertura (1 dia) -> Fechamento (5 dias).", detail: "Sem data para acabar, não existe urgência. O ser humano procrastina por natureza. As datas criam o motivo para comprar AGORA.", done: false },
+                { id: 3, title: "Audiência Mínima (2k)", desc: "Não lance para paredes. Meta: 2.000 leads ou seguidores engajados antes de abrir carrinho.", detail: "Lançar sem audiência é queimar cartucho. Use tráfego pago para construir essa base ANTES de tentar vender.", done: false },
+                { id: 4, title: "Oferta Irresistível (High Ticket)", desc: "Preço mínimo de R$ 500 para mentorias/cursos densos. Adicione bônus que valem mais que o curso.", detail: "Para quem está começando, vender barato (R$ 47) exige um volume absurdo de tráfego. High Ticket permite pagar as contas com menos vendas.", done: false },
+                { id: 5, title: "Pitch de Vendas (Script)", desc: "Estrutura: Promessa -> Problema -> Causa -> Solução (Método) -> Oferta -> Garantia -> CTA.", detail: "Não improvise. Um pitch de vendas é uma engenharia psicológica. Siga o roteiro validado.", done: false },
+                { id: 6, title: "Funil & Tráfego", desc: "Pixel configurado. Campanhas: Captura (CPL) para o evento e Remarketing para vendas.", detail: "O Remarketing é onde está o lucro. A maioria não compra na primeira vez. Você precisa perseguir quem demonstrou interesse.", done: false },
+                { id: 7, title: "Sequência de Aquecimento", desc: "Grupo VIP no WhatsApp. Envie áudios e bastidores. Gere antecipação e pertencimento.", detail: "O grupo de WhatsApp tem a maior taxa de abertura. Use para criar uma 'tribo' antes de vender.", done: false },
+                { id: 8, title: "Execução da Live", desc: "Foque na transformação, não no conteúdo técnico. Abra o carrinho apenas nos últimos 15 minutos.", detail: "Se você ensinar demais (conteúdo técnico), a pessoa acha que já sabe fazer sozinha. Ensine o 'O QUE' e venda o 'COMO'.", done: false }
+            ]);
+            
+            const [searchTerm, setSearchTerm] = useState('');
+            const [catFilter, setCatFilter] = useState('Todos');
+
+            const glossaryColors = {
+                "Geral": "slate",
+                "Leads": "amber",
+                "Métricas": "cyan",
+                "Estratégia": "purple",
+                "Financeiro": "red",
+                "Vendas": "emerald",
+                "Ferramentas": "blue",
+                "Estrutura": "indigo",
+                "Conteúdo": "pink",
+                "Produto": "violet",
+                "Métodos": "orange",
+                "Conceitos": "emerald",
+                "Gatilhos": "red",
+                "Cliente": "blue"
+            };
+
+            const glossary = [
+                { t: "CTA", d: "Call To Action. A 'Chamada para Ação'. É o comando imperativo que diz ao usuário o que fazer ('Clique', 'Compre', 'Baixe'). Sem CTA, não há conversão.", c: "Geral" },
+                { t: "Lead", d: "Um contato qualificado. Alguém que te deu permissão (e-mail/telefone) para falar com ele em troca de algo de valor.", c: "Leads" },
+                { t: "Lead Scoring", d: "Pontuação para classificar leads. Um lead que abre todos os emails vale mais que um que nunca abre.", c: "Leads" },
+                { t: "CPL", d: "Custo por Lead. (Investimento Total / Número de Leads). Métrica vital para saber se sua captura está cara ou barata.", c: "Métricas" },
+                { t: "CPA", d: "Custo por Aquisição. Quanto custa colocar um cliente para dentro. (Investimento / Vendas). Se o CPA for maior que o lucro, você quebra.", c: "Métricas" },
+                { t: "Lançamento", d: "Estratégia de vendas baseada em eventos (início, meio e fim) que gera picos de faturamento através da escassez temporal.", c: "Estratégia" },
+                { t: "Ticket", d: "Valor monetário do produto. Define a estratégia de tráfego (Ticket baixo exige volume; Ticket alto exige relacionamento).", c: "Vendas" },
+                { t: "High Ticket", d: "Produtos de alto valor (acima de R$ 2.000). Exigem mais pontos de contato e confiança, mas trazem margem maior.", c: "Produto" },
+                { t: "Low Ticket", d: "Produtos de entrada (R$ 7 - R$ 97). Usados para transformar leads em clientes pagantes e liquidar custo de tráfego.", c: "Produto" },
+                { t: "Order Bump", d: "Oferta adicional no checkout ('Leve também por +R$20'). Aumenta o ticket médio sem custo adicional de tráfego.", c: "Vendas" },
+                { t: "Upsell", d: "Oferta feita IMEDIATAMENTE após a compra. 'Já que comprou X, leve a versão Premium de Y'. Aproveita o momento de compra.", c: "Vendas" },
+                { t: "Downsell", d: "Oferta de menor valor feita para quem REJEITOU a oferta principal. 'Ok, não quer a mentoria? Leve a gravação'.", c: "Vendas" },
+                { t: "QFD", d: "Quality Function Deployment. Método para traduzir os desejos subjetivos do cliente em características objetivas do produto.", c: "Métodos" },
+                { t: "Copywriting", d: "Escrita persuasiva. Não é escrever bonito, é escrever para vender. Foca em quebrar objeções e aumentar desejo.", c: "Geral" },
+                { t: "Pixel", d: "O 'espião'. Código instalado no site que rastreia as ações dos usuários (Pageview, Purchase) para otimizar os anúncios.", c: "Ferramentas" },
+                { t: "ROAS", d: "Return On Ad Spend. (Receita / Custo Ads). Se for 3, significa que para cada R$1 gasto, voltaram R$3.", c: "Financeiro" },
+                { t: "ROI", d: "Return On Investment. (Lucro - Custo) / Custo. Considera TUDO (ferramentas, equipe, imposto), não só os anúncios.", c: "Financeiro" },
+                { t: "Avatar", d: "Representação demográfica do cliente ideal (Idade, Cargo, Local, Renda). Dados frios.", c: "Cliente" },
+                { t: "Persona", d: "Representação psicográfica e emocional. (Medos, Sonhos, Frustrações, O que tira o sono dele).", c: "Cliente" },
+                { t: "Lifestyle Fake", d: "Conceito de marketing (não mentira) onde se destaca apenas o recorte aspiracional e polido da vida para gerar autoridade.", c: "Conceitos" },
+                { t: "Urgência Oculta", d: "Gatilho mental onde você cria um motivo lógico e inadiável para a pessoa agir agora, não depois.", c: "Gatilhos" },
+                { t: "Landing Page", d: "Página de aterrissagem com UM objetivo único (Captura ou Venda). Sem menu, sem distrações.", c: "Estrutura" },
+                { t: "VSL", d: "Video Sales Letter. Carta de vendas em formato de vídeo. Geralmente segue um roteiro hipnótico de retenção.", c: "Conteúdo" },
+                { t: "Nutrição", d: "Processo de educar o lead com conteúdo de valor antes de fazer a oferta, para aumentar o nível de consciência.", c: "Estratégia" },
+            ];
+
+            const filteredGlossary = glossary.filter(g => 
+                (catFilter === 'Todos' || g.c === catFilter) && 
+                (g.t.toLowerCase().includes(searchTerm.toLowerCase()) || g.d.toLowerCase().includes(searchTerm.toLowerCase()))
+            );
+
+            const toggleCheck = (id) => setChecklist(list => list.map(i => i.id === id ? { ...i, done: !i.done } : i));
+            const progress = Math.round((checklist.filter(i => i.done).length / checklist.length) * 100);
+
+            return (
+                <div className={`min-h-screen font-sans selection:bg-blue-200 transition-colors duration-500 ${isDarkMode ? 'dark bg-slate-950 text-slate-100' : 'bg-slate-50 text-slate-800'}`}>
+                
+                {/* HEADER PREMIUM */}
+                <header className="bg-[#0f172a] text-white relative overflow-hidden shadow-2xl">
+                    <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] opacity-5"></div>
+                    <div className="absolute -top-24 -right-24 w-[600px] h-[600px] bg-blue-600 rounded-full blur-[120px] opacity-20 animate-pulse"></div>
+                    <div className="absolute -bottom-24 -left-24 w-[400px] h-[400px] bg-indigo-600 rounded-full blur-[100px] opacity-15"></div>
+                    
+                    <div className="max-w-7xl mx-auto px-6 py-20 relative z-10 flex flex-col md:flex-row items-center gap-10 md:gap-16">
+                    <div className="relative group shrink-0">
+                        <div className="absolute -inset-1 bg-gradient-to-tr from-blue-500 via-indigo-500 to-purple-500 rounded-full blur opacity-40 group-hover:opacity-80 transition duration-1000"></div>
+                        <div className="relative w-32 h-32 md:w-40 md:h-40 bg-[#0f172a] rounded-full border-4 border-slate-800 flex items-center justify-center shadow-2xl group-hover:scale-[1.02] transition-transform duration-500">
+                        <Rocket size={64} className="text-blue-400 drop-shadow-[0_0_15px_rgba(96,165,250,0.5)]" strokeWidth={1.5} />
+                        </div>
+                    </div>
+                    <div className="text-center md:text-left space-y-6 flex-grow">
+                        <div className="flex flex-col md:flex-row items-center md:items-start gap-4 justify-between w-full">
+                        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-blue-500/10 border border-blue-500/20 text-blue-300 text-xs font-bold tracking-[0.2em] uppercase backdrop-blur-sm">
+                            <BookOpen size={12} /> Playbook Estratégico
+                        </div>
+                        <button 
+                            onClick={() => setIsDarkMode(!isDarkMode)}
+                            className="p-3 rounded-full bg-white/10 hover:bg-white/20 transition-all border border-white/10 text-white"
+                        >
+                            {isDarkMode ? <Sun size={20} /> : <Moon size={20} />}
+                        </button>
+                        </div>
+                        
+                        <h1 className="text-5xl md:text-7xl font-black tracking-tight leading-[0.9] text-white">
+                        VTSD <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-indigo-400">Módulo 1</span>
+                        </h1>
+                        <p className="text-slate-400 text-xl max-w-2xl font-light leading-relaxed">
+                        O manual definitivo para <span className="text-blue-200 font-medium">fundamentar</span>, <span className="text-indigo-200 font-medium">construir</span> e <span className="text-purple-200 font-medium">escalar</span> seu negócio digital.
+                        </p>
+                    </div>
+                    </div>
+                </header>
+
+                {/* NAVIGATION STICKY */}
+                <div className="sticky top-0 z-40 bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl border-b border-slate-200 dark:border-slate-800 shadow-sm transition-all duration-300">
+                    <div className="max-w-7xl mx-auto px-4">
+                    <div className="flex justify-between items-center h-16 md:h-20">
+                        <div className="md:hidden flex items-center gap-2 font-bold text-slate-900 dark:text-white">
+                        <button onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)} className="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors">
+                            {isMobileMenuOpen ? <X size={24}/> : <Menu size={24}/>}
+                        </button>
+                        <span className="text-sm uppercase tracking-wide">Menu</span>
+                        </div>
+                        <nav className="hidden md:flex gap-1 h-full overflow-x-auto hide-scrollbar w-full justify-between">
+                        {[
+                            { id: 'fundamentos', label: 'Fundamentos', icon: Brain },
+                            { id: 'pesquisa', label: 'Pesquisa & Cliente', icon: Users },
+                            { id: 'produto', label: 'Produto & Oferta', icon: Package },
+                            { id: 'roadmap', label: 'Roadmap', icon: Layers },
+                            { id: 'ferramentas', label: 'Ferramentas & IA', icon: Zap },
+                            { id: 'glossario', label: 'Glossário', icon: Search },
+                            { id: 'checklist', label: 'Checklist', icon: CheckCircle },
+                        ].map(tab => (
+                            <button
+                            key={tab.id}
+                            onClick={() => setActiveTab(tab.id)}
+                            className={`flex items-center gap-2 px-4 h-full border-b-[3px] font-bold text-sm transition-all whitespace-nowrap
+                                ${activeTab === tab.id 
+                                ? 'border-blue-600 dark:border-blue-400 text-blue-700 dark:text-blue-400 bg-blue-50/50 dark:bg-blue-900/20' 
+                                : 'border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800'}`}
+                            >
+                            <tab.icon size={18} className={activeTab === tab.id ? 'animate-bounce' : ''} />
+                            {tab.label}
+                            </button>
+                        ))}
+                        </nav>
+                    </div>
+                    </div>
+                    {/* Mobile Menu Dropdown */}
+                    {isMobileMenuOpen && (
+                    <div className="md:hidden bg-white dark:bg-slate-900 border-t border-slate-100 dark:border-slate-800 p-4 absolute w-full shadow-2xl animate-in slide-in-from-top-5 z-50">
+                        <div className="grid grid-cols-1 gap-2">
+                        {[
+                            { id: 'fundamentos', label: 'Fundamentos', icon: Brain },
+                            { id: 'pesquisa', label: 'Pesquisa & Cliente', icon: Users },
+                            { id: 'produto', label: 'Produto & Oferta', icon: Package },
+                            { id: 'roadmap', label: 'Roadmap', icon: Layers },
+                            { id: 'ferramentas', label: 'Ferramentas & IA', icon: Zap },
+                            { id: 'glossario', label: 'Glossário', icon: Search },
+                            { id: 'checklist', label: 'Checklist', icon: CheckCircle },
+                        ].map(tab => (
+                            <button
+                            key={tab.id}
+                            onClick={() => { setActiveTab(tab.id); setIsMobileMenuOpen(false); }}
+                            className={`flex items-center gap-4 p-4 rounded-xl font-bold text-left transition-colors
+                                ${activeTab === tab.id 
+                                ? 'bg-blue-600 text-white shadow-lg' 
+                                : 'bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700'}`}
+                            >
+                            <tab.icon size={20} />
+                            {tab.label}
+                            </button>
+                        ))}
+                        </div>
+                    </div>
+                    )}
+                </div>
+
+                <main className="max-w-7xl mx-auto px-6 py-12 md:py-20">
+
+                    {/* ================= TAB: FUNDAMENTOS ================= */}
+                    {activeTab === 'fundamentos' && (
+                    <div className="animate-in fade-in slide-in-from-bottom-8 duration-700 space-y-24">
+                        
+                        {/* Introdução */}
+                        <SectionTitle 
+                        title="Fundamentos Essenciais" 
+                        subtitle="Não construa castelos na areia. A base inegociável para quem quer jogar o jogo de longo prazo no digital. Domine os princípios antes das ferramentas."
+                        icon={Brain}
+                        color="text-blue-600 dark:text-blue-400"
+                        />
+
+                        {/* Os 4 Pilares */}
+                        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
+                        {[
+                            { t: "Produto", d: "A solução. Não venda o curso, venda a transformação ('A Salvação'). O produto deve curar uma dor real.", c: "border-t-blue-500", i: Package, bg: "bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300" },
+                            { t: "Copy", d: "Comunicação persuasiva. Se o produto é bom mas a copy é ruim, ninguém compra. É a arte de articular valor.", c: "border-t-indigo-500", i: PenTool, bg: "bg-indigo-50 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-300" },
+                            { t: "Tráfego", d: "Olhos na oferta. O combustível do negócio. Sem fluxo constante de novas pessoas, o negócio morre.", c: "border-t-violet-500", i: Target, bg: "bg-violet-50 dark:bg-violet-900/30 text-violet-700 dark:text-violet-300" },
+                            { t: "Conteúdo", d: "Autoridade e Relacionamento. O que gera confiança antes do cartão passar. Quebra o ceticismo.", c: "border-t-purple-500", i: Smartphone, bg: "bg-purple-50 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300" },
+                        ].map((item, i) => (
+                            <div key={i} className={`bg-white dark:bg-slate-800 p-8 rounded-2xl border-t-4 shadow-sm hover:shadow-2xl transition-all duration-500 hover:-translate-y-2 group ${item.c}`}>
+                            <div className={`mb-6 ${item.bg} w-16 h-16 flex items-center justify-center rounded-2xl group-hover:scale-110 transition-transform duration-300`}>
+                                <item.i size={32}/>
+                            </div>
+                            <h3 className="text-2xl font-bold text-slate-900 dark:text-white mb-3">{item.t}</h3>
+                            <p className="text-slate-600 dark:text-slate-400 leading-relaxed text-base font-medium">{item.d}</p>
+                            </div>
+                        ))}
+                        </div>
+
+                        {/* Teoria da Eficiência */}
+                        <div className="bg-gradient-to-br from-indigo-50 to-white dark:from-slate-800 dark:to-slate-900 rounded-3xl border border-indigo-100 dark:border-slate-700 p-8 md:p-16 flex flex-col lg:flex-row gap-16 items-center shadow-lg">
+                        <div className="lg:w-1/3 text-center lg:text-left">
+                            <div className="inline-block p-5 bg-indigo-600 text-white rounded-3xl shadow-xl shadow-indigo-200 dark:shadow-none mb-8 transform rotate-3 hover:rotate-0 transition-transform duration-500">
+                            <Zap size={48} />
+                            </div>
+                            <h3 className="text-4xl font-black text-indigo-900 dark:text-white mb-6 leading-tight">Teoria da Eficiência</h3>
+                            <p className="text-indigo-800/80 dark:text-slate-300 text-xl leading-relaxed font-medium">
+                            "Apaixone-se pelo problema, não pela solução." <br/>
+                            O segredo não é apenas resolver, é resolver melhor.
+                            </p>
+                        </div>
+                        <div className="lg:w-2/3 grid sm:grid-cols-2 gap-8 w-full">
+                            <Card className="p-8 border-indigo-200 dark:border-slate-700 hover:border-indigo-400 bg-white/80 dark:bg-slate-800/50 backdrop-blur">
+                            <h4 className="text-2xl font-bold text-indigo-800 dark:text-indigo-300 mb-4 flex items-center gap-2"><CheckCircle size={24}/> Eficaz vs. Eficiente</h4>
+                            <div className="space-y-4 text-base text-slate-600 dark:text-slate-300">
+                                <p className="bg-slate-50 dark:bg-slate-700 p-4 rounded-lg border border-slate-100 dark:border-slate-600">
+                                <strong>Eficaz:</strong> Cumpre o que promete. <br/><em>Ex: Um fusca te leva de A a B.</em>
+                                </p>
+                                <p className="bg-blue-50 dark:bg-blue-900/30 p-4 rounded-lg border border-blue-100 dark:border-blue-800 text-blue-900 dark:text-blue-100">
+                                <strong>Eficiente:</strong> Cumpre <em>melhor</em>, com menos recursos. <br/><em>Ex: Tinder não vende amor, vende o encontro HOJE.</em>
+                                </p>
+                            </div>
+                            </Card>
+                            <Card className="p-8 border-indigo-200 dark:border-slate-700 hover:border-indigo-400 bg-white/80 dark:bg-slate-800/50 backdrop-blur">
+                            <h4 className="text-2xl font-bold text-indigo-800 dark:text-indigo-300 mb-4 flex items-center gap-2"><Star size={24}/> Como ser eficiente?</h4>
+                            <ul className="space-y-3 text-slate-600 dark:text-slate-300 font-medium text-base">
+                                {['Mais Rápido', 'Mais Barato', 'Menos Esforço', 'Mais Prazeroso', 'Menos Dor', 'Mais Bonito'].map((tag, i) => (
+                                <li key={i} className="flex items-center gap-3">
+                                    <div className="w-2 h-2 rounded-full bg-indigo-500"></div> {tag}
+                                </li>
+                                ))}
+                            </ul>
+                            </Card>
+                        </div>
+                        </div>
+
+                        {/* Mindset */}
+                        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        {[
+                            { t: "Quantitativo & Qualitativo", d: "Não olhe apenas planilhas. Números contam o que aconteceu, mas a qualidade explica o porquê." },
+                            { t: "Paciência no Delay", d: "O resultado não é imediato. Existe um tempo de maturação. Não mate a planta cavando para ver a raiz." },
+                            { t: "Foco no Simples", d: "Complexidade é inimiga da execução. O básico bem feito escala. O complexo quebra." },
+                            { t: "Pensamento Próprio", d: "Frameworks são guias, não leis. Entenda os princípios e adapte à sua realidade." },
+                            { t: "Movimentos Suaves", d: "Não aposte a casa no início. Cresça de forma estruturada e validada. Evite o 'All-in' cego." },
+                            { t: "Foco no Consumidor", d: "Esqueça o seu ego. O produto não é sobre você, é sobre a dor e o desejo DELE." }
+                        ].map((m, i) => (
+                            <div key={i} className="flex gap-5 p-6 bg-slate-50 dark:bg-slate-800/50 hover:bg-white dark:hover:bg-slate-800 rounded-2xl transition-all hover:shadow-lg border border-transparent hover:border-slate-100 dark:hover:border-slate-700">
+                            <ShieldCheck className="text-blue-600 dark:text-blue-400 shrink-0 mt-1" size={28} />
+                            <div>
+                                <strong className="block text-slate-900 dark:text-white text-xl mb-2 font-bold">{m.t}</strong>
+                                <p className="text-base text-slate-500 dark:text-slate-400 leading-relaxed">{m.d}</p>
+                            </div>
+                            </div>
+                        ))}
+                        </div>
+                    </div>
+                    )}
+
+                    {/* ================= TAB: PESQUISA & CLIENTE ================= */}
+                    {activeTab === 'pesquisa' && (
+                    <div className="animate-in fade-in slide-in-from-bottom-8 duration-500 space-y-20">
+                        <SectionTitle 
+                        title="Pesquisa & Validação" 
+                        subtitle="Não adivinhe. Investigue. O mercado deixa rastros o tempo todo. Aprenda a ler os sinais antes de criar."
+                        icon={Users}
+                        color="text-indigo-600 dark:text-indigo-400"
+                        />
+
+                        <div className="grid lg:grid-cols-2 gap-10">
+                        <Card title="Guia de Espionagem (Pesquisa Prática)" icon={Search} className="h-full">
+                            <div className="space-y-10">
+                            <div className="relative pl-6 border-l-4 border-slate-200 dark:border-slate-700">
+                                <h4 className="font-bold text-slate-900 dark:text-white mb-2 flex items-center gap-2 text-xl">1. Google & Concorrência</h4>
+                                <p className="text-slate-600 dark:text-slate-400 mb-4 leading-relaxed text-base">Pesquise termos amplos do nicho (ex: "Curso de [Tema]", "Produto para [Problema]"). Abra os <strong>3 ou 4 primeiros resultados</strong> (anúncios e orgânicos) e analise:</p>
+                                <div className="grid grid-cols-2 gap-3 text-base">
+                                <span className="bg-slate-100 dark:bg-slate-800 px-4 py-2 rounded text-slate-700 dark:text-slate-300 font-medium">💰 Preços & Ofertas</span>
+                                <span className="bg-slate-100 dark:bg-slate-800 px-4 py-2 rounded text-slate-700 dark:text-slate-300 font-medium">🎁 Bônus Oferecidos</span>
+                                <span className="bg-slate-100 dark:bg-slate-800 px-4 py-2 rounded text-slate-700 dark:text-slate-300 font-medium">📝 Promessas (Copy)</span>
+                                <span className="bg-slate-100 dark:bg-slate-800 px-4 py-2 rounded text-slate-700 dark:text-slate-300 font-medium">🎨 Formatos Utilizados</span>
+                                </div>
+                            </div>
+                            <div className="relative pl-6 border-l-4 border-slate-200 dark:border-slate-700">
+                                <h4 className="font-bold text-slate-900 dark:text-white mb-2 flex items-center gap-2 text-xl">2. YouTube (Ouro em Pó)</h4>
+                                <p className="text-slate-600 dark:text-slate-400 leading-relaxed text-base">
+                                Busque opiniões e análises sobre produtos similares. Vá aos vídeos mais vistos e <strong>leia os comentários</strong>. <br/>
+                                Lá estão as dúvidas reais ("não entendi x"), as frustrações ("o áudio é ruim") e a linguagem que eles usam.
+                                </p>
+                            </div>
+                            <div className="relative pl-6 border-l-4 border-slate-200 dark:border-slate-700">
+                                <h4 className="font-bold text-slate-900 dark:text-white mb-2 flex items-center gap-2 text-xl">3. Benchmarking Internacional</h4>
+                                <p className="text-slate-600 dark:text-slate-400 leading-relaxed text-base">
+                                Pesquise o que criadores estrangeiros estão fazendo. O mercado dos EUA está 6 a 12 meses à frente. Veja formatos inovadores lá fora para antecipar a tendência aqui e criar vantagem competitiva.
+                                </p>
+                            </div>
+                            </div>
+                        </Card>
+
+                        <Card title="Estrutura de Cliente (Quem Compra?)" icon={Users} className="h-full">
+                            <div className="space-y-10">
+                            <div className="bg-slate-50 dark:bg-slate-800 p-8 rounded-2xl border border-slate-200 dark:border-slate-700">
+                                <strong className="flex items-center gap-3 text-indigo-700 dark:text-indigo-400 text-xl mb-6"><Users size={24}/> Avatar (Dados Frios)</strong>
+                                <ul className="space-y-4 text-slate-700 dark:text-slate-300 text-base">
+                                <li className="flex justify-between border-b border-slate-200 dark:border-slate-700 pb-2"><span>Idade</span> <strong>28-45 anos</strong></li>
+                                <li className="flex justify-between border-b border-slate-200 dark:border-slate-700 pb-2"><span>Gênero</span> <strong>Predominante Feminino</strong></li>
+                                <li className="flex justify-between border-b border-slate-200 dark:border-slate-700 pb-2"><span>Ocupação</span> <strong>CLT / Analista</strong></li>
+                                <li className="flex justify-between pt-2"><span>Estado Civil</span> <strong>Casada / Com filhos</strong></li>
+                                </ul>
+                            </div>
+                            <div className="bg-indigo-50 dark:bg-indigo-900/20 p-8 rounded-2xl border border-indigo-100 dark:border-indigo-800">
+                                <strong className="flex items-center gap-3 text-indigo-700 dark:text-indigo-300 text-xl mb-6"><Brain size={24}/> Persona (Emoção)</strong>
+                                <div className="grid gap-4 text-base text-indigo-900 dark:text-indigo-200">
+                                <div className="bg-white/60 dark:bg-black/30 p-4 rounded-lg"><strong>👁️ Vê:</strong> Colegas sendo promovidos, vida perfeita no Instagram.</div>
+                                <div className="bg-white/60 dark:bg-black/30 p-4 rounded-lg"><strong>❤️ Sente:</strong> Medo de ficar estagnada, culpa por não ter tempo.</div>
+                                <div className="bg-white/60 dark:bg-black/30 p-4 rounded-lg"><strong>👂 Ouve:</strong> Cobranças do chefe, "você precisa se atualizar".</div>
+                                <div className="bg-white/60 dark:bg-black/30 p-4 rounded-lg border-l-4 border-indigo-500"><strong>🔒 Medo Secreto:</strong> "Ser substituída por alguém mais jovem."</div>
+                                </div>
+                            </div>
+                            </div>
+                        </Card>
+                        </div>
+
+                        {/* Validador de Nicho */}
+                        <div className="bg-white dark:bg-slate-900 rounded-3xl p-8 md:p-12 shadow-xl border border-slate-200 dark:border-slate-800">
+                        <div className="text-center max-w-2xl mx-auto mb-12">
+                            <h3 className="text-3xl font-bold text-slate-900 dark:text-white mb-4">Validador de Ideias</h3>
+                            <p className="text-lg text-slate-500 dark:text-slate-400">Use os 4 filtros para testar a viabilidade do seu nicho antes de investir tempo e dinheiro.</p>
+                        </div>
+                        <div className="max-w-4xl mx-auto">
+                            <NicheValidator />
+                        </div>
+                        </div>
+                    </div>
+                    )}
+
+                    {/* ================= TAB: PRODUTO & OFERTA ================= */}
+                    {activeTab === 'produto' && (
+                    <div className="animate-in fade-in slide-in-from-bottom-8 duration-500 space-y-20">
+                        <SectionTitle 
+                        title="Engenharia de Produto" 
+                        subtitle="O cliente não compra o curso, compra o resultado. Aqui construímos a 'Pílula Mágica' e a 'Furadeira' que tornam a oferta irresistível."
+                        icon={Package}
+                        color="text-amber-600 dark:text-amber-400"
+                        />
+
+                        {/* QFD & Mandala */}
+                        <div className="grid md:grid-cols-2 gap-10">
+                        <Card title="Estratégia QFD (Do Desejo ao Produto)" icon={Target} className="h-full">
+                            <div className="space-y-8">
+                            <div className="p-6 bg-amber-50 dark:bg-amber-900/20 rounded-2xl border border-amber-100 dark:border-amber-800">
+                                <h4 className="font-bold text-amber-900 dark:text-amber-200 text-xl mb-4 flex items-center gap-2"><Lightbulb size={24}/> A Mandala da Criatividade</h4>
+                                <ul className="space-y-4 text-amber-900/80 dark:text-amber-300 text-base">
+                                <li className="flex gap-4">
+                                    <div className="mt-1 w-8 h-8 rounded-full bg-amber-200 dark:bg-amber-800 flex items-center justify-center text-sm font-bold text-amber-800 dark:text-amber-200">1</div>
+                                    <div><strong>Centro (Dor Principal):</strong> <br/>Ex: Falta de dinheiro no fim do mês.</div>
+                                </li>
+                                <li className="flex gap-4">
+                                    <div className="mt-1 w-8 h-8 rounded-full bg-amber-200 dark:bg-amber-800 flex items-center justify-center text-sm font-bold text-amber-800 dark:text-amber-200">2</div>
+                                    <div><strong>Raios (Soluções):</strong> <br/>Ex: Aprender Copy, Gestão de Tráfego, Vendas.</div>
+                                </li>
+                                <li className="flex gap-4">
+                                    <div className="mt-1 w-8 h-8 rounded-full bg-amber-200 dark:bg-amber-800 flex items-center justify-center text-sm font-bold text-amber-800 dark:text-amber-200">3</div>
+                                    <div><strong>Borda (Formatos):</strong> <br/>Ex: Curso gravado, Mentoria ao vivo, Ebook.</div>
+                                </li>
+                                </ul>
+                            </div>
+                            <div className="p-6 bg-slate-800 text-white rounded-2xl shadow-lg transform rotate-1 hover:rotate-0 transition-transform">
+                                <strong className="block text-amber-400 mb-3 uppercase tracking-wide text-sm">A Pílula Mágica (Promessa)</strong>
+                                <p className="font-medium text-xl leading-relaxed">
+                                "Consiga o aumento que você merece em 6 meses, sem precisar mudar de emprego ou puxar o saco do chefe."
+                                </p>
+                            </div>
+                            </div>
+                        </Card>
+
+                        <div className="space-y-8">
+                            <div className="bg-white dark:bg-slate-900 p-8 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+                            <h3 className="text-2xl font-bold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
+                                <Cpu className="text-blue-600 dark:text-blue-400" size={28}/> Mecanismo Único (A Diferenciação)
+                            </h3>
+                            <p className="text-slate-600 dark:text-slate-400 mb-8 leading-relaxed text-lg">
+                                Não basta prometer, você tem que explicar <strong>POR QUE</strong> o seu método funciona onde os outros falharam. É a "nova oportunidade".
+                            </p>
+                            
+                            <Accordion title="Lógica Condicional (Se... Então...)" tag="Autoridade" icon={GitBranch} defaultOpen={true}>
+                                <p className="mb-4 text-base">Transforme seu método em um algoritmo replicável. O "Se... Então..." gera confiança imediata.</p>
+                                <ul className="space-y-4 text-base">
+                                <li className="p-4 bg-slate-50 dark:bg-slate-700 border dark:border-slate-600 rounded-lg">
+                                    <strong className="block text-indigo-600 dark:text-indigo-400 mb-1">Beleza / Maquiagem</strong>
+                                    "<strong>SE</strong> o evento for à noite, <strong>ENTÃO</strong> use maquiagem com brilho e base iluminada. <strong>SE</strong> a intenção for elegância, <strong>ENTÃO</strong> prefira tons neutros."
+                                </li>
+                                <li className="p-4 bg-slate-50 dark:bg-slate-700 border dark:border-slate-600 rounded-lg">
+                                    <strong className="block text-indigo-600 dark:text-indigo-400 mb-1">Saúde / Emagrecimento</strong>
+                                    "<strong>SE</strong> o peso está estagnado há mais de 10 dias, <strong>ENTÃO</strong> reduza o carboidrato em 30% por uma semana."
+                                </li>
+                                <li className="p-4 bg-slate-50 dark:bg-slate-700 border dark:border-slate-600 rounded-lg">
+                                    <strong className="block text-indigo-600 dark:text-indigo-400 mb-1">Desenvolvimento Infantil</strong>
+                                    "<strong>SE</strong> a criança for muito agitada, <strong>ENTÃO</strong> comece com atividades curtas de concentração. <strong>SE</strong> não consegue ficar sentada, <strong>ENTÃO</strong> use aprendizado com movimento."
+                                </li>
+                                <li className="p-4 bg-slate-50 dark:bg-slate-700 border dark:border-slate-600 rounded-lg">
+                                    <strong className="block text-indigo-600 dark:text-indigo-400 mb-1">Produtividade</strong>
+                                    "<strong>SE</strong> você se distraiu 3x em 10min, <strong>ENTÃO</strong> ative o cronômetro e desligue notificações por 25min."
+                                </li>
+                                <li className="p-4 bg-slate-50 dark:bg-slate-700 border dark:border-slate-600 rounded-lg">
+                                    <strong className="block text-indigo-600 dark:text-indigo-400 mb-1">Terapia</strong>
+                                    "<strong>SE</strong> o cliente repete os mesmos problemas, <strong>ENTÃO</strong> mapeie a linha do tempo emocional. <strong>SE</strong> diz 'eu sou assim', <strong>ENTÃO</strong> trabalhe crença de identidade."
+                                </li>
+                                <li className="p-4 bg-slate-50 dark:bg-slate-700 border dark:border-slate-600 rounded-lg">
+                                    <strong className="block text-indigo-600 dark:text-indigo-400 mb-1">Marketing</strong>
+                                    "<strong>SE</strong> o produto é fácil de comparar, <strong>ENTÃO</strong> crie um nome próprio para o método. <strong>SE</strong> o lead diz 'já tentei tudo', <strong>ENTÃO</strong> mostre o que ninguém explicou."
+                                </li>
+                                <li className="p-4 bg-slate-50 dark:bg-slate-700 border dark:border-slate-600 rounded-lg">
+                                    <strong className="block text-indigo-600 dark:text-indigo-400 mb-1">Estudo</strong>
+                                    "<strong>SE</strong> o conteúdo for teórico, <strong>ENTÃO</strong> explique com suas palavras. <strong>SE</strong> não lembra o que estudou ontem, <strong>ENTÃO</strong> faça revisão de 10min."
+                                </li>
+                                </ul>
+                            </Accordion>
+
+                            <div className="mt-6"></div>
+
+                            <Accordion title="Enquadramento (Categorização)" tag="Identidade" icon={Layout}>
+                                <p className="mb-4 text-base">A lógica do enquadramento oferece ao cliente um espelho. Quando ele diz <em>"Ah, sou desse tipo!"</em>, ele confia na cura.</p>
+                                <div className="grid gap-4 text-base">
+                                <div className="p-4 bg-purple-50 dark:bg-purple-900/20 rounded-lg border border-purple-100 dark:border-purple-800">
+                                    <strong className="block text-purple-700 dark:text-purple-300 mb-2">DISC</strong>
+                                    <ul className="list-disc pl-5 text-sm space-y-1">
+                                    <li>Dominância, Influência, Estabilidade, Conformidade.</li>
+                                    <li><strong>Eficiência:</strong> Contratação, Autoconhecimento.</li>
+                                    </ul>
+                                </div>
+                                <div className="p-4 bg-pink-50 dark:bg-pink-900/20 rounded-lg border border-pink-100 dark:border-pink-800">
+                                    <strong className="block text-pink-700 dark:text-pink-300 mb-2">5 Linguagens do Amor</strong>
+                                    <ul className="list-disc pl-5 text-sm space-y-1">
+                                    <li>Palavras, Tempo, Presentes, Toques, Atos.</li>
+                                    <li><strong>Eficiência:</strong> Melhorar relacionamentos, resolver conflitos.</li>
+                                    </ul>
+                                </div>
+                                <div className="p-4 bg-orange-50 dark:bg-orange-900/20 rounded-lg border border-orange-100 dark:border-orange-800">
+                                    <strong className="block text-orange-700 dark:text-orange-300 mb-2">4 Temperamentos</strong>
+                                    <ul className="list-disc pl-5 text-sm space-y-1">
+                                    <li>Colérico, Sanguíneo, Melancólico, Fleumático.</li>
+                                    <li><strong>Eficiência:</strong> Comunicação e empatia.</li>
+                                    </ul>
+                                </div>
+                                <div className="p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-100 dark:border-blue-800">
+                                    <strong className="block text-blue-700 dark:text-blue-300 mb-2">Microexpressões (Ekman)</strong>
+                                    <ul className="list-disc pl-5 text-sm space-y-1">
+                                    <li>Felicidade, Nervosismo, Tristeza, Medo.</li>
+                                    <li><strong>Eficiência:</strong> Detectar mentiras, prever comportamentos.</li>
+                                    </ul>
+                                </div>
+                                <div className="p-4 bg-cyan-50 dark:bg-cyan-900/20 rounded-lg border border-cyan-100 dark:border-cyan-800">
+                                    <strong className="block text-cyan-700 dark:text-cyan-300 mb-2">Régua Comportamento (PSI Mama)</strong>
+                                    <ul className="list-disc pl-5 text-sm space-y-1">
+                                    <li>Criança Reativa, Equilibrada, Passiva.</li>
+                                    <li><strong>Eficiência:</strong> Autorregulação, reduzir conflitos.</li>
+                                    </ul>
+                                </div>
+                                </div>
+                            </Accordion>
+                            </div>
+                        </div>
+                    </div>
+                    </div>
+                    )}
+
+                    {/* ================= TAB: ROADMAP ================= */}
+                    {activeTab === 'roadmap' && (
+                    <div className="animate-in fade-in slide-in-from-bottom-8 duration-500 space-y-20">
+                        <SectionTitle 
+                        title="Roadmap de Execução" 
+                        subtitle="O passo a passo cronológico para sair do zero e chegar à escala. Siga a ordem para evitar retrabalho."
+                        icon={Layers}
+                        color="text-violet-600 dark:text-violet-400"
+                        />
+
+                        <div className="relative border-l-4 border-slate-200 dark:border-slate-800 ml-6 md:ml-12 space-y-16 py-4">
+                        {[
+                            { 
+                            step: "1", title: "Planejamento & Concepção", icon: Anchor, color: "bg-blue-600",
+                            desc: "A fundação. Se errar aqui, o prédio cai.",
+                            content: ["Definir Oferta & Big Idea", "Produto Único (Foco Total)", "Kanban de Tarefas", "Projeção Financeira"]
+                            },
+                            { 
+                            step: "2", title: "Execução & Lançamento", icon: Rocket, color: "bg-indigo-600",
+                            desc: "Colocar o bloco na rua. Construção dos ativos.",
+                            content: ["Criar Página de Vendas", "Vídeo de Vendas (VSL)", "Confecção do Produto", "Anúncios de Conversão"]
+                            },
+                            { 
+                            step: "3", title: "Análise & Otimização", icon: BarChart2, color: "bg-violet-600",
+                            desc: "Onde o lucro real acontece. Ajuste fino.",
+                            content: ["Análise Diária de Métricas", "Otimização de Criativos", "Efeito Bola de Neve (Orgânico)", "Escala Estruturada"]
+                            }
+                        ].map((phase, i) => (
+                            <div key={i} className="relative pl-10 md:pl-20 group">
+                            <div className={`absolute -left-[22px] md:-left-[26px] top-0 w-12 h-12 md:w-14 md:h-14 rounded-full border-4 border-white shadow-lg flex items-center justify-center text-white ${phase.color} group-hover:scale-110 transition-transform duration-300`}>
+                                <phase.icon size={24} />
+                            </div>
+                            <div className="bg-white dark:bg-slate-900 p-8 rounded-3xl border border-slate-100 dark:border-slate-800 shadow-sm hover:shadow-xl transition-all duration-300">
+                                <span className={`text-xs font-bold uppercase tracking-widest mb-2 block ${phase.color.replace('bg-', 'text-')}`}>Fase {phase.step}</span>
+                                <h3 className="text-2xl font-bold text-slate-900 dark:text-white mb-2">{phase.title}</h3>
+                                <p className="text-slate-500 dark:text-slate-400 mb-6 text-lg">{phase.desc}</p>
+                                <div className="grid md:grid-cols-2 gap-4">
+                                {phase.content.map((item, idx) => (
+                                    <div key={idx} className="flex items-center gap-3 p-4 bg-slate-50 dark:bg-slate-800/50 rounded-xl border border-slate-100 dark:border-slate-700 group-hover:border-slate-200 dark:group-hover:border-slate-600 transition-colors">
+                                    <div className={`w-2.5 h-2.5 rounded-full ${phase.color}`}></div>
+                                    <span className="text-slate-700 dark:text-slate-300 font-medium text-base">{item}</span>
+                                    </div>
+                                ))}
+                                </div>
+                            </div>
+                            </div>
+                        ))}
+                        </div>
+                    </div>
+                    )}
+
+                    {/* ================= TAB: FERRAMENTAS & IA ================= */}
+                    {activeTab === 'ferramentas' && (
+                    <div className="animate-in fade-in slide-in-from-bottom-8 duration-500 space-y-20">
+                        <SectionTitle 
+                        title="Ferramentas & Recursos Pro" 
+                        subtitle="Use a tecnologia a seu favor. Agentes de IA, matrizes de decisão e simuladores financeiros para evitar prejuízo."
+                        icon={Zap}
+                        color="text-yellow-600 dark:text-yellow-400"
+                        />
+
+                        {/* Central de IA */}
+                        <div className="max-w-5xl mx-auto">
+                        <AIAgentsHub />
+                        </div>
+
+                        {/* Calculadora ROI */}
+                        <div className="max-w-5xl mx-auto">
+                        <ROICalculator />
+                        </div>
+
+                        {/* Matriz Esforço Redesenhada - Versão Definitiva */}
+                        <div className="bg-white dark:bg-slate-900 rounded-3xl shadow-xl border border-slate-200 dark:border-slate-800 overflow-hidden">
+                        <div className="p-8 bg-slate-50 dark:bg-slate-800/50 border-b border-slate-200 dark:border-slate-700 flex justify-between items-center">
+                            <h3 className="font-bold text-2xl text-slate-900 dark:text-white">Matriz de Decisão: Esforço vs. Retorno</h3>
+                            <span className="text-sm text-slate-500 dark:text-slate-400 hidden sm:block">Onde focar sua energia?</span>
+                        </div>
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 divide-y md:divide-y-0 md:divide-x divide-slate-100 dark:divide-slate-800 bg-white dark:bg-slate-900">
+                            {/* Quadrante 1 - MVP */}
+                            <div className="p-8 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
+                            <div className="flex justify-between items-center mb-6">
+                                <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Curto Prazo</span>
+                                <Badge color="emerald">MVP</Badge>
+                            </div>
+                            <div className="flex items-center gap-2 mb-3">
+                                <ArrowUpRight className="text-emerald-500" size={20} />
+                                <strong className="text-slate-900 dark:text-white text-lg">Mínimo Viável</strong>
+                            </div>
+                            <p className="text-sm text-slate-500 dark:text-slate-400 mb-6">Teste rápido e barato.</p>
+                            <div className="flex gap-2 text-sm">
+                                <span className="text-slate-400">Esforço:</span> <span className="text-emerald-500 font-bold">Pouco</span>
+                            </div>
+                            <div className="flex gap-2 text-sm">
+                                <span className="text-slate-400">Lucro:</span> <span className="text-slate-500 font-bold">Pouco</span>
+                            </div>
+                            </div>
+
+                            {/* Quadrante 2 - Unicórnio */}
+                            <div className="p-8 bg-gradient-to-b from-white to-blue-50 dark:from-slate-900 dark:to-blue-900/10 hover:to-blue-100 dark:hover:to-blue-900/20 transition-colors border-b-4 border-blue-500">
+                            <div className="flex justify-between items-center mb-6">
+                                <span className="text-xs font-bold uppercase tracking-wider text-blue-400">O Sonho</span>
+                                <Badge color="blue">Unicórnio</Badge>
+                            </div>
+                            <div className="flex items-center gap-2 mb-3">
+                                <Star className="text-blue-500 fill-current" size={20} />
+                                <strong className="text-slate-900 dark:text-white text-lg">Cenário Ideal</strong>
+                            </div>
+                            <p className="text-sm text-slate-500 dark:text-slate-400 mb-6">Viralização rápida.</p>
+                            <div className="flex gap-2 text-sm">
+                                <span className="text-slate-400">Esforço:</span> <span className="text-emerald-500 font-bold">Pouco</span>
+                            </div>
+                            <div className="flex gap-2 text-sm">
+                                <span className="text-slate-400">Lucro:</span> <span className="text-blue-500 font-bold">Muito</span>
+                            </div>
+                            </div>
+
+                            {/* Quadrante 3 - Vendas 1 a 1 */}
+                            <div className="p-8 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
+                            <div className="flex justify-between items-center mb-6">
+                                <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Caixa Rápido</span>
+                                <Badge color="amber">Vendas 1 a 1</Badge>
+                            </div>
+                            <div className="flex items-center gap-2 mb-3">
+                                <Users className="text-amber-500" size={20} />
+                                <strong className="text-slate-900 dark:text-white text-lg">Baixa Escala</strong>
+                            </div>
+                            <p className="text-sm text-slate-500 dark:text-slate-400 mb-6">Bom para começar.</p>
+                            <div className="flex gap-2 text-sm">
+                                <span className="text-slate-400">Esforço:</span> <span className="text-amber-500 font-bold">Médio</span>
+                            </div>
+                            <div className="flex gap-2 text-sm">
+                                <span className="text-slate-400">Lucro:</span> <span className="text-amber-500 font-bold">Médio</span>
+                            </div>
+                            </div>
+
+                            {/* Quadrante 4 - Lançamento */}
+                            <div className="p-8 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
+                            <div className="flex justify-between items-center mb-6">
+                                <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Curto Prazo</span>
+                                <Badge color="red">Pico de Vendas</Badge>
+                            </div>
+                            <div className="flex items-center gap-2 mb-3">
+                                <Rocket className="text-red-500" size={20} />
+                                <strong className="text-slate-900 dark:text-white text-lg">Lançamento</strong>
+                            </div>
+                            <p className="text-sm text-slate-500 dark:text-slate-400 mb-6">Alto risco e retorno.</p>
+                            <div className="flex gap-2 text-sm">
+                                <span className="text-slate-400">Esforço:</span> <span className="text-red-500 font-bold">Muito</span>
+                            </div>
+                            <div className="flex gap-2 text-sm">
+                                <span className="text-slate-400">Lucro:</span> <span className="text-blue-500 font-bold">Muito</span>
+                            </div>
+                            </div>
+                        </div>
+                        </div>
+                    </div>
+                    )}
+
+                    {/* ================= TAB: GLOSSÁRIO ================= */}
+                    {activeTab === 'glossario' && (
+                    <div className="animate-in fade-in slide-in-from-bottom-8 duration-500 space-y-12">
+                        <SectionTitle 
+                        title="Glossário Mestre" 
+                        subtitle="Não fique perdido na sopa de letrinhas. O dicionário essencial do VTSD categorizado para consulta rápida."
+                        icon={Search}
+                        color="text-blue-500"
+                        />
+
+                        <div className="flex flex-col md:flex-row gap-4 bg-white dark:bg-slate-800 p-5 rounded-2xl shadow-lg border border-slate-200 dark:border-slate-700 sticky top-24 z-30">
+                        <div className="relative flex-grow">
+                            <input 
+                            type="text" 
+                            placeholder="Pesquisar termo..." 
+                            className="w-full pl-11 pr-4 py-3 rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-700 focus:bg-white dark:focus:bg-slate-600 focus:ring-2 focus:ring-blue-500 outline-none transition-all font-medium text-slate-900 dark:text-white"
+                            value={searchTerm}
+                            onChange={e => setSearchTerm(e.target.value)}
+                            />
+                            <Search className="absolute left-4 top-3.5 text-slate-400" size={20} />
+                        </div>
+                        <div className="flex gap-2 overflow-x-auto pb-2 md:pb-0 hide-scrollbar items-center">
+                            {['Todos', ...new Set(glossary.map(g => g.c))].map(cat => (
+                            <button 
+                                key={cat}
+                                onClick={() => setCatFilter(cat)}
+                                className={`px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all border
+                                ${catFilter === cat 
+                                    ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 border-slate-900 dark:border-white shadow-md' 
+                                    : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 hover:border-slate-300'}`}
+                            >
+                                {cat}
+                            </button>
+                            ))}
+                        </div>
+                        </div>
+
+                        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        {filteredGlossary.map((item, i) => (
+                            <div key={i} className="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 hover:border-blue-400 dark:hover:border-blue-500 hover:shadow-xl transition-all duration-300 group h-full flex flex-col relative overflow-hidden">
+                            <div className={`absolute top-0 right-0 w-16 h-16 bg-gradient-to-br from-transparent to-slate-50 dark:to-slate-800 rounded-bl-full -mr-8 -mt-8 transition-all group-hover:scale-150`}></div>
+                            <div className="flex justify-between items-start mb-4 relative z-10">
+                                <h4 className="font-bold text-xl text-slate-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">{item.t}</h4>
+                                <Badge color={glossaryColors[item.c] || 'slate'}>{item.c}</Badge>
+                            </div>
+                            <p className="text-slate-600 dark:text-slate-400 text-base leading-relaxed flex-grow font-medium relative z-10">{item.d}</p>
+                            </div>
+                        ))}
+                        </div>
+                    </div>
+                    )}
+
+                    {/* ================= TAB: CHECKLIST ================= */}
+                    {activeTab === 'checklist' && (
+                    <div className="animate-in fade-in slide-in-from-bottom-8 duration-500 max-w-4xl mx-auto space-y-12">
+                        <SectionTitle 
+                        title="Checklist de Execução" 
+                        subtitle="Da teoria à prática. Siga este roteiro. Não pule etapas. A consistência na execução é o que separa amadores de profissionais."
+                        icon={CheckCircle}
+                        color="text-emerald-600 dark:text-emerald-400"
+                        />
+
+                        <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden">
+                        <div className="bg-slate-900 p-8 md:p-10 text-white relative overflow-hidden">
+                            <div className="relative z-10 flex flex-col md:flex-row justify-between items-end gap-4">
+                            <div>
+                                <h3 className="text-3xl font-bold mb-2">Seu Progresso</h3>
+                                <p className="text-slate-400 text-sm max-w-md">Complete todas as etapas para garantir um lançamento seguro e escalável.</p>
+                            </div>
+                            <div className="text-right">
+                                <span className="text-6xl font-black text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-emerald-400">{progress}%</span>
+                            </div>
+                            </div>
+                            {/* Background Decor */}
+                            <div className="absolute top-0 right-0 w-96 h-96 bg-blue-600 rounded-full blur-[100px] opacity-20"></div>
+                            
+                            {/* Progress Bar */}
+                            <div className="mt-8 h-3 bg-slate-800 rounded-full overflow-hidden border border-slate-700">
+                            <div className="h-full bg-gradient-to-r from-blue-500 to-emerald-400 transition-all duration-1000 ease-out shadow-[0_0_15px_rgba(52,211,153,0.5)]" style={{ width: `${progress}%` }}></div>
+                            </div>
+                        </div>
+
+                        <div className="divide-y divide-slate-100 dark:divide-slate-800">
+                            {checklist.map((item) => (
+                            <div 
+                                key={item.id}
+                                className={`p-6 md:p-8 transition-all duration-300 hover:bg-slate-50 dark:hover:bg-slate-800/50 group ${item.done ? 'bg-emerald-50/30 dark:bg-emerald-900/10' : ''}`}
+                            >
+                                <div className="flex items-start gap-6 cursor-pointer" onClick={() => toggleCheck(item.id)}>
+                                <div className={`
+                                    w-8 h-8 mt-1 rounded-lg border-2 flex items-center justify-center transition-all duration-300 flex-shrink-0
+                                    ${item.done ? 'bg-emerald-500 border-emerald-500 text-white scale-110 shadow-lg shadow-emerald-200' : 'border-slate-300 dark:border-slate-600 text-transparent group-hover:border-blue-400 bg-white dark:bg-slate-800'}
+                                `}>
+                                    <Check size={20} strokeWidth={4} />
+                                </div>
+                                <div className="flex-grow">
+                                    <div className="flex justify-between items-center mb-2">
+                                    <h4 className={`text-xl font-bold transition-colors ${item.done ? 'text-emerald-800 dark:text-emerald-400 line-through opacity-60' : 'text-slate-800 dark:text-slate-200'}`}>
+                                        {item.title}
+                                    </h4>
+                                    {item.done && <span className="text-xs font-bold text-emerald-600 bg-emerald-100 dark:bg-emerald-900/30 dark:text-emerald-300 px-2 py-1 rounded hidden sm:block">CONCLUÍDO</span>}
+                                    </div>
+                                    <p className={`text-slate-600 dark:text-slate-400 mb-3 font-medium text-base ${item.done ? 'opacity-60' : ''}`}>{item.desc}</p>
+                                    
+                                    {/* Detalhe Expansível (Sempre visível para instrução) */}
+                                    <div className={`bg-slate-50 dark:bg-slate-800 p-4 rounded-xl border border-slate-100 dark:border-slate-700 text-base text-slate-500 dark:text-slate-400 flex gap-3 ${item.done ? 'opacity-50' : ''}`}>
+                                    <Lightbulb className="text-amber-400 shrink-0" size={20} />
+                                    <p>{item.detail}</p>
+                                    </div>
+                                </div>
+                                </div>
+                            </div>
+                            ))}
+                        </div>
+
+                        {progress === 100 && (
+                            <div className="p-10 bg-emerald-600 text-white text-center animate-in zoom-in duration-500">
+                            <div className="inline-block p-4 bg-white/20 rounded-full mb-4 backdrop-blur-sm">
+                                <Star className="w-12 h-12 text-yellow-300 fill-current animate-spin-slow" />
+                            </div>
+                            <h3 className="text-3xl font-black mb-2">Você está pronto! 🚀</h3>
+                            <p className="opacity-90 text-lg font-medium">Lembre-se da regra de ouro: Reinvista 100% do faturamento inicial.</p>
+                            </div>
+                        )}
+                        </div>
+                    </div>
+                    )}
+
+                </main>
+
+                {/* FOOTER */}
+                <footer className="bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 py-12 mt-20 transition-colors">
+                    <div className="max-w-7xl mx-auto px-6 text-center text-slate-400 text-sm">
+                    <p className="font-medium flex items-center justify-center gap-2 opacity-70 hover:opacity-100 transition-opacity">
+                        VTSD Playbook <span className="w-1.5 h-1.5 rounded-full bg-slate-300 dark:bg-slate-600"></span> Módulo 01 <span className="w-1.5 h-1.5 rounded-full bg-slate-300 dark:bg-slate-600"></span> Documento Oficial
+                    </p>
+                    </div>
+                </footer>
+                </div>
+            );
+        };
+
+        const container = document.getElementById('root');
+        const root = createRoot(container);
+        root.render(<Playbook />);
+    </script>
+</body>
+</html>
